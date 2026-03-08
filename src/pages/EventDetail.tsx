@@ -1,69 +1,54 @@
-import React, { useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import React from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 
 const EventDetail: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
-  const [ticketCount, setTicketCount] = useState(1);
+  const { id } = useParams();
+  const navigate = useNavigate();
 
-  const eventData = {
-    title: "Tech Innovators Conference 2024",
-    price: 250000,
-    availableSeats: 50
+  // Simulasi data event (sesuaikan dengan data Anda jika berbeda)
+  const event = {
+    id: id,
+    name: "Tech Innovators Summit 2024",
+    price: 500000,
+    description: "Konferensi teknologi terbesar tahun ini.",
+    image: "https://images.unsplash.com/photo-1540575861501-7ad0582373f2?q=80&w=1000&auto=format&fit=crop"
   };
 
-  const totalPrice = eventData.price * ticketCount;
+  const handleCheckout = () => {
+    // Navigasi ke rute checkout yang sudah kita buat di App.tsx
+    navigate(`/checkout/${id}`);
+  };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-10 px-4">
-      <div className="max-w-4xl mx-auto bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100">
-        <div className="md:flex">
-          {/* Bagian Kiri: Gambar & Info */}
-          <div className="md:w-2/3 p-8 border-r border-gray-100">
-            <div className="h-64 bg-indigo-100 rounded-2xl mb-6 flex items-center justify-center">
-              <span className="text-indigo-400 font-black text-2xl">EVENT BANNER</span>
-            </div>
-            <h1 className="text-3xl font-black text-gray-900 mb-4">{eventData.title}</h1>
-            <p className="text-gray-600 leading-relaxed">
-              Experience the future of technology at this exclusive event. Network with professionals and learn from the best in the industry.
-            </p>
-          </div>
-
-          {/* Bagian Kanan: Tiket & Tombol Buy */}
-          <div className="md:w-1/3 p-8 bg-gray-50/50">
-            <h3 className="text-lg font-bold mb-6">Select Tickets</h3>
-            
-            <div className="flex items-center justify-between mb-8 p-4 bg-white rounded-2xl shadow-sm">
-              <span className="font-bold text-gray-700">Qty</span>
-              <div className="flex items-center gap-4">
-                <button 
-                  onClick={() => setTicketCount(Math.max(1, ticketCount - 1))}
-                  className="w-8 h-8 rounded-lg bg-gray-200 font-bold"
-                >-</button>
-                <span className="font-black">{ticketCount}</span>
-                <button 
-                  onClick={() => setTicketCount(Math.min(eventData.availableSeats, ticketCount + 1))}
-                  className="w-8 h-8 rounded-lg bg-gray-200 font-bold"
-                >+</button>
-              </div>
-            </div>
-
-            <div className="mb-8">
-              <p className="text-xs font-bold text-gray-400 uppercase mb-1">Total Payment</p>
-              <p className="text-2xl font-black text-indigo-600">Rp {totalPrice.toLocaleString()}</p>
-            </div>
-
-            {/* TOMBOL UTAMA - PASTIKAN MENGGUNAKAN <Link> */}
-            <Link 
-              to="/checkout"
-              className="block w-full bg-indigo-600 text-white py-4 rounded-2xl font-bold text-center hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200"
-            >
-              Buy Tickets Now
-            </Link>
-            
-            <p className="text-center text-[10px] text-gray-400 mt-4 font-bold uppercase tracking-widest">
-              Verified by EventGate
-            </p>
-          </div>
+    <div style={{ padding: '40px', maxWidth: '1000px', margin: '0 auto', fontFamily: 'Arial' }}>
+      <button onClick={() => navigate('/')} style={{ marginBottom: '20px', cursor: 'pointer' }}>← Kembali</button>
+      
+      <div style={{ display: 'flex', gap: '40px' }}>
+        <img src={event.image} alt={event.name} style={{ width: '50%', borderRadius: '15px' }} />
+        
+        <div style={{ flex: 1 }}>
+          <h1>{event.name}</h1>
+          <p style={{ color: '#666', lineHeight: '1.6' }}>{event.description}</p>
+          <h2 style={{ color: '#4e73df' }}>IDR {event.price.toLocaleString()}</h2>
+          
+          {/* TOMBOL INI YANG HARUS DIPERBAIKI */}
+          <button 
+            onClick={handleCheckout}
+            style={{ 
+              width: '100%', 
+              padding: '15px', 
+              backgroundColor: '#1cc88a', 
+              color: 'white', 
+              border: 'none', 
+              borderRadius: '8px', 
+              fontSize: '18px', 
+              fontWeight: 'bold', 
+              cursor: 'pointer',
+              marginTop: '20px'
+            }}
+          >
+            Checkout Now
+          </button>
         </div>
       </div>
     </div>

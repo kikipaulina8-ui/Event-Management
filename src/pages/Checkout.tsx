@@ -1,55 +1,41 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom'; // Tambahkan ini
+import React, { useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 
 const Checkout: React.FC = () => {
-  const navigate = useNavigate(); // Inisialisasi navigasi
-  const [timeLeft, setTimeLeft] = useState(7200);
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [ticketQty, setTicketQty] = useState(1);
+  const pricePerTicket = 500000; 
 
-  useEffect(() => {
-    if (timeLeft <= 0) return;
-    const timer = setInterval(() => setTimeLeft(prev => prev - 1), 1000);
-    return () => clearInterval(timer);
-  }, [timeLeft]);
-
-  const formatTime = (seconds: number) => {
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    const s = seconds % 60;
-    return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  const handlePayment = () => {
+    alert("Terima kasih! Pesanan Anda sedang diproses. Silakan cek dashboard untuk status pembayaran.");
+    navigate('/');
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12 px-4">
-      <div className="max-w-3xl mx-auto bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100">
-        <div className="bg-indigo-600 p-8 text-center text-white">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] mb-2 opacity-80">Payment Deadline</p>
-          <h2 className="text-5xl font-mono font-bold">{formatTime(timeLeft)}</h2>
-        </div>
-        
-        <div className="p-10">
-          <h3 className="text-xl font-bold mb-6">Order Summary</h3>
-          <div className="flex justify-between py-4 border-b border-gray-50">
-            <span className="text-gray-500">Total Payment</span>
-            <span className="text-2xl font-black text-indigo-600">Rp 250.000</span>
-          </div>
-
-          <div className="mt-8 p-6 bg-indigo-50 rounded-2xl border border-indigo-100 mb-10">
-            <p className="text-sm text-indigo-800 font-medium">Please transfer to:</p>
-            <p className="text-lg font-black text-indigo-900 mt-1">BCA 8830-1234-5678</p>
-          </div>
-
-          {/* TOMBOL INI SEKARANG AKAN MEMBAWAMU KE DASHBOARD */}
-          <button 
-            onClick={() => {
-              alert('Payment proof uploaded! Redirecting to Dashboard...');
-              navigate('/dashboard'); // Pindah ke Dashboard
-            }}
-            className="w-full bg-gray-900 text-white py-5 rounded-2xl font-bold text-lg hover:bg-black transition-all shadow-xl"
-          >
-            Confirm & Submit Proof
-          </button>
-        </div>
+    <div style={{ maxWidth: '600px', margin: '50px auto', padding: '30px', border: '1px solid #eee', borderRadius: '15px', fontFamily: 'Arial' }}>
+      <h2>Checkout Event #{id}</h2>
+      <hr />
+      <div style={{ margin: '20px 0' }}>
+        <p><strong>Harga Tiket:</strong> IDR {pricePerTicket.toLocaleString()}</p>
+        <label><strong>Jumlah Tiket:</strong> </label>
+        <input 
+          type="number" 
+          value={ticketQty} 
+          onChange={(e) => setTicketQty(Number(e.target.value))}
+          style={{ padding: '5px', width: '50px' }}
+          min="1"
+        />
       </div>
+      <div style={{ backgroundColor: '#f9f9f9', padding: '15px', borderRadius: '10px' }}>
+        <h3>Total Bayar: IDR {(ticketQty * pricePerTicket).toLocaleString()}</h3>
+      </div>
+      <button 
+        onClick={handlePayment}
+        style={{ width: '100%', padding: '15px', backgroundColor: '#1cc88a', color: 'white', border: 'none', borderRadius: '8px', marginTop: '20px', cursor: 'pointer', fontWeight: 'bold' }}
+      >
+        Konfirmasi & Bayar Sekarang
+      </button>
     </div>
   );
 };

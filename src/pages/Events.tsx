@@ -1,86 +1,113 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import { Search, ArrowRight } from "lucide-react";
 
-const Events: React.FC = () => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [displayTerm, setDisplayTerm] = useState('');
+export default function Events() {
+  const [searchQuery, setSearchQuery] = useState("");
 
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      setSearchTerm(displayTerm);
-    }, 500);
-
-    return () => {
-      clearTimeout(handler);
-    };
-  }, [displayTerm]);
+  const popularEvents = [
+    {
+      id: 1,
+      title: "Tech Innovators 2024",
+      date: { month: "NOV", day: "15" },
+      category: "CONFERENCE",
+      price: "Rp 250.000",
+      image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&q=80",
+    },
+    {
+      id: 2,
+      title: "Standup Comedy Night",
+      date: { month: "DEC", day: "05" },
+      category: "COMEDY",
+      price: "Rp 500.000",
+      image: "https://images.unsplash.com/photo-1585699324551-f6c309eedeca?w=800&q=80",
+    },
+    {
+      id: 3,
+      title: "UI/UX Masterclass",
+      date: { month: "AUG", day: "20" },
+      category: "WORKSHOP",
+      price: "Free",
+      image: "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&q=80",
+    },
+    {
+      id: 4,
+      title: "Jakarta Culinary Fest",
+      date: { month: "SEP", day: "10" },
+      category: "FOOD",
+      price: "Rp 50.000",
+      image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&q=80",
+    },
+  ];
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-extrabold text-gray-900 tracking-tight sm:text-5xl">
-            Upcoming Events
+    <div className="min-h-screen bg-white">
+      {/* Hero Section */}
+      <section className="bg-slate-900 py-20 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          <h1 className="text-4xl md:text-5xl font-extrabold text-white mb-8 tracking-tight">
+            Find Your Next <span className="text-indigo-500">Adventure</span>
           </h1>
-          <p className="mt-3 max-w-2xl mx-auto text-xl text-gray-500">
-            Explore and join the most exciting events around you.
-          </p>
-        </div>
-
-        <div className="max-w-xl mx-auto mb-16">
-          <div className="relative group">
+          
+          <div className="bg-white p-2 rounded-full flex items-center shadow-lg max-w-2xl mx-auto">
+            <div className="pl-4 text-gray-400">
+              <Search size={20} />
+            </div>
             <input
               type="text"
-              value={displayTerm}
-              onChange={(e) => setDisplayTerm(e.target.value)}
-              placeholder="Search by name, location, or category..."
-              className="block w-full border-gray-200 rounded-2xl shadow-sm py-4 px-6 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all bg-white"
+              placeholder="Search events..."
+              className="flex-1 w-full outline-none px-4 py-2 text-gray-700 bg-transparent font-medium"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
             />
-            <div className="absolute inset-y-0 right-0 flex items-center pr-4">
-              <span className="text-xs font-medium text-gray-400">
-                {displayTerm !== searchTerm ? 'Typing...' : 'Ready'}
-              </span>
-            </div>
+            <button className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-2.5 rounded-full font-bold transition-colors">
+              Search
+            </button>
           </div>
-          {searchTerm && (
-            <p className="mt-2 text-sm text-gray-500 text-center">
-              Showing results for: <span className="font-semibold text-indigo-600">"{searchTerm}"</span>
-            </p>
-          )}
         </div>
+      </section>
 
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow">
-            <div className="h-48 bg-gray-200 flex items-center justify-center">
-              <span className="text-gray-400 font-medium italic">Tech Event Header</span>
-            </div>
-            <div className="p-6">
-              <div className="flex justify-between items-start mb-2">
-                <span className="text-indigo-600 text-xs font-bold uppercase tracking-widest">Conference</span>
-                <span className="text-gray-500 text-xs">Jakarta, ID</span>
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Tech Innovators 2024</h3>
-              <p className="text-gray-600 text-sm mb-6 line-clamp-2">
-                Join the biggest tech gathering of the year and meet industry leaders.
-              </p>
-              <div className="flex items-center justify-between pt-4 border-t border-gray-100">
-                <div>
-                  <p className="text-xs text-gray-400 font-medium">Starting from</p>
-                  <p className="text-lg font-bold text-gray-900">Rp 250.000</p>
+      {/* Popular Events Section */}
+      <section className="max-w-6xl mx-auto px-4 py-16">
+        <h2 className="text-3xl font-bold text-slate-900 mb-8 tracking-tight">Popular Events</h2>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {popularEvents.map((event) => (
+            <div key={event.id} className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group flex flex-col h-full hover:-translate-y-1">
+              <div className="relative h-48 overflow-hidden bg-gray-100">
+                <img 
+                  src={event.image} 
+                  alt={event.title} 
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                />
+                <div className="absolute top-3 left-3 bg-white rounded-xl shadow-sm text-center px-3 py-1.5 min-w-[50px]">
+                  <div className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest">{event.date.month}</div>
+                  <div className="text-lg font-black text-slate-900 leading-none mt-0.5">{event.date.day}</div>
                 </div>
-                <Link 
-                  to="/event/1" 
-                  className="bg-indigo-600 text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-indigo-700 transition-all shadow-md shadow-indigo-100"
-                >
-                  View Details
-                </Link>
+              </div>
+              
+              <div className="p-5 flex flex-col flex-1">
+                <div className="text-xs font-bold text-indigo-600 uppercase tracking-widest mb-3">
+                  {event.category}
+                </div>
+                <h3 className="font-bold text-lg text-slate-900 mb-4 line-clamp-2 leading-snug">
+                  {event.title}
+                </h3>
+                
+                <div className="mt-auto flex items-center justify-between pt-4 border-t border-gray-50">
+                  <span className="font-bold text-slate-900">{event.price}</span>
+                  <Link 
+                    to={`/event/${event.id}`}
+                    className="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors"
+                  >
+                    <ArrowRight size={16} />
+                  </Link>
+                </div>
               </div>
             </div>
-          </div>
+          ))}
         </div>
-      </div>
+      </section>
     </div>
   );
-};
-
-export default Events;
+}

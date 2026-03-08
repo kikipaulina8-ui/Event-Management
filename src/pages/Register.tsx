@@ -1,80 +1,44 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const Register: React.FC = () => {
-  const [formData, setFormData] = useState({
-    fullName: '',
-    email: '',
-    password: '',
-    referralCode: ''
-  });
+  const navigate = useNavigate();
+  const [referral, setReferral] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleRegister = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('User Data:', formData);
+    alert("Registrasi Berhasil! " + (referral ? "Bonus poin referral diaktifkan." : ""));
+    navigate('/login');
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <h2 className="text-center text-3xl font-extrabold text-gray-900">
-          Create your account
-        </h2>
-      </div>
-
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10 border border-gray-100">
-          <form className="space-y-6" onSubmit={handleSubmit}>
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Full Name</label>
-              <input
-                type="text"
-                required
-                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                onChange={(e) => setFormData({...formData, fullName: e.target.value})}
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Email address</label>
-              <input
-                type="email"
-                required
-                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                onChange={(e) => setFormData({...formData, email: e.target.value})}
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Password</label>
-              <input
-                type="password"
-                required
-                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                onChange={(e) => setFormData({...formData, password: e.target.value})}
-              />
-            </div>
-
-            <div className="pt-2 border-t border-gray-100">
-              <label className="block text-sm font-medium text-indigo-600">Referral Code (Optional)</label>
-              <input
-                type="text"
-                placeholder="PROMO123"
-                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 bg-indigo-50 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                onChange={(e) => setFormData({...formData, referralCode: e.target.value})}
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-            >
-              Sign Up
-            </button>
-          </form>
+    <div style={containerStyle}>
+      <h2 style={{ textAlign: 'center', marginBottom: '20px' }}>Join EventGate</h2>
+      <form onSubmit={handleRegister} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+        <input type="text" placeholder="Nama Lengkap" required style={inputStyle} />
+        <input type="email" placeholder="Email" required style={inputStyle} />
+        <input type="password" placeholder="Password" required style={inputStyle} />
+        
+        {/* INPUT REFERRAL - SYARAT POIN TUGAS */}
+        <div style={{ backgroundColor: '#f0f7ff', padding: '15px', borderRadius: '10px', border: '1px dashed #007bff' }}>
+          <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#007bff' }}>KODE REFERRAL (OPSIONAL)</label>
+          <input 
+            type="text" 
+            placeholder="Contoh: UNTUNG123" 
+            value={referral}
+            onChange={(e) => setReferral(e.target.value)}
+            style={{ ...inputStyle, border: '1px solid #b3d7ff', marginTop: '5px' }} 
+          />
         </div>
-      </div>
+
+        <button type="submit" style={btnStyle}>Daftar Sekarang</button>
+      </form>
     </div>
   );
 };
+
+const containerStyle = { maxWidth: '400px', margin: '80px auto', padding: '30px', border: '1px solid #eee', borderRadius: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' };
+const inputStyle = { padding: '12px', borderRadius: '8px', border: '1px solid #ddd', width: '100%' };
+const btnStyle = { padding: '14px', backgroundColor: '#007bff', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' };
 
 export default Register;

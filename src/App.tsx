@@ -1,33 +1,40 @@
 import React from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom'; // Tambahkan useLocation
-
+import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Events from './pages/Events';
 import EventDetail from './pages/EventDetail';
-import OrganizerDashboard from './pages/OrganizerDashboard'; 
+import Login from './pages/Login';
 import Register from './pages/Register';
 import Checkout from './pages/Checkout';
-import Login from './pages/Login';
+import OrganizerDashboard from './pages/OrganizerDashboard';
+import CreateEvent from './pages/CreateEvent';
 
-function App() {
-  const location = useLocation();
-  
-  const hideNavbar = location.pathname === '/login' || location.pathname === '/register';
+const ProtectedRoute: React.FC = () => {
+  const isAuthenticated = localStorage.getItem("isLoggedIn") === "true";
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+  return <Outlet />;
+};
 
+const App: React.FC = () => {
   return (
-    <div className="min-h-screen bg-gray-50 font-sans text-gray-900">
-      {!hideNavbar && <Navbar />} 
-      
+    <Router>
+      <Navbar />
       <Routes>
         <Route path="/" element={<Events />} />
+        <Route path="/event/:id" element={<EventDetail />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/event/:id" element={<EventDetail />} />
-        <Route path="/checkout" element={<Checkout />} />
-        <Route path="/dashboard" element={<OrganizerDashboard />} />
+        <Route path="/checkout/:id" element={<Checkout />} />
+        
+        <Route element={<ProtectedRoute />}>
+          <Route path="/dashboard" element={<OrganizerDashboard />} />
+          <Route path="/create-event" element={<CreateEvent />} />
+        </Route>
       </Routes>
-    </div>
+    </Router>
   );
-}
+};
 
 export default App;

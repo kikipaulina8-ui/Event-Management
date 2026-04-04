@@ -1,46 +1,96 @@
-import React from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import type { EventData } from '../App';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import type { EventData } from '../types';
+
 interface EventDetailProps {
   events: EventData[];
 }
-const EventDetail: React.FC<EventDetailProps> = ({ events }) => {
-  const { id } = useParams();
+
+const categoryColors: Record<string, string> = {
+  CONFERENCE: 'bg-blue-100 text-blue-700',
+  COMEDY: 'bg-yellow-100 text-yellow-700',
+  WORKSHOP: 'bg-purple-100 text-purple-700',
+  FOOD: 'bg-orange-100 text-orange-700',
+};
+
+const EventDetail = ({ events }: EventDetailProps) => {
+  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  // Cari event yang cocok dengan ID pada URL
-  const selectedEvent = events.find(e => e.id.toString() === id);
-  if (!selectedEvent) return <div className="p-10 text-center">Event not found</div>;
+
+  const selectedEvent = events.find((e) => e.id.toString() === id);
+
+  if (!selectedEvent) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-gray-500 text-lg">
+        Event not found.
+      </div>
+    );
+  }
+
   const handleCheckout = () => {
     navigate(`/checkout/${id}`);
   };
+
   return (
-    <div style={{ padding: '40px', maxWidth: '1000px', margin: '0 auto', fontFamily: 'Arial' }}>
-      <button onClick={() => navigate('/')} style={{ marginBottom: '20px', cursor: 'pointer' }}>← Kembali</button>
+    <div className="min-h-screen bg-slate-50 py-12 px-4">
+      <div className="max-w-5xl mx-auto">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-gray-500 hover:text-indigo-600 transition-colors mb-8"
+        >
+          ← Back to Events
+        </Link>
 
-      <div style={{ display: 'flex', gap: '40px' }}>
-        <img src={selectedEvent.image} alt={selectedEvent.title} style={{ width: '50%', borderRadius: '15px' }} />
+        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+          <img
+            src={selectedEvent.image}
+            alt={selectedEvent.title}
+            className="w-full h-72 object-cover"
+          />
 
-        <div style={{ flex: 1 }}>
-          <h1 style={{ marginBottom: '10px' }}>{selectedEvent.title}</h1>
-          <p style={{ color: '#666', lineHeight: '1.6', marginBottom: '20px' }}>{selectedEvent.description}</p>
-          <div style={{ padding: '4px 12px', background: '#eceff1', display: 'inline-block', borderRadius: '4px', marginBottom: '10px', fontSize: '14px', fontWeight: 'bold' }}>
-            Kategori: {selectedEvent.category} • Lokasi: {selectedEvent.location || 'TBA'}
+          <div className="p-8 md:p-12">
+            <div className="flex flex-wrap gap-3 mb-4">
+              <span
+                className={`text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full ${
+                  categoryColors[selectedEvent.category] ?? 'bg-gray-100 text-gray-600'
+                }`}
+              >
+                {selectedEvent.category}
+              </span>
+              <span className="text-xs font-bold text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
+                {selectedEvent.date.month} {selectedEvent.date.day}
+              </span>
+              <span className="text-xs font-bold text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
+                📍 {selectedEvent.location}
+              </span>
+            </div>
+
+            <h1 className="text-4xl font-extrabold text-gray-900 mb-4 leading-tight">
+              {selectedEvent.title}
+            </h1>
+
+            <p className="text-gray-500 text-base leading-relaxed mb-8">
+              {selectedEvent.description ?? 'No description available for this event.'}
+            </p>
+
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 border-t border-gray-100 pt-8">
+              <div>
+                <p className="text-sm text-gray-400 font-medium mb-1">Price per ticket</p>
+                <p className="text-3xl font-black text-indigo-600">
+                  {selectedEvent.price === 'Free' ? 'Free' : selectedEvent.price}
+                </p>
+              </div>
+              <button
+                onClick={handleCheckout}
+                className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white px-10 py-4 rounded-2xl font-bold text-base transition-all shadow-lg shadow-indigo-200 hover:-translate-y-0.5"
+              >
+                Get Tickets →
+              </button>
+            </div>
           </div>
-          <h2 style={{ color: '#4e73df', marginTop: '10px' }}>{selectedEvent.price}</h2>
-
-          <button
-            onClick={handleCheckout}
-            style={{
-              width: '100%', padding: '15px', backgroundColor: '#1cc88a', color: 'white',
-              border: 'none', borderRadius: '8px', fontSize: '18px', fontWeight: 'bold',
-              cursor: 'pointer', marginTop: '20px'
-            }}
-          >
-            Checkout Now
-          </button>
         </div>
       </div>
     </div>
   );
 };
+
 export default EventDetail;

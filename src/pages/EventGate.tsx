@@ -1,48 +1,21 @@
-import React from "react";
-
-interface Event {
-  id: number;
-  title: string;
-  location: string;
-  price: number;
-  image?: string;
-}
+import { Link } from 'react-router-dom';
+import type { EventData } from '../App';
 
 interface Props {
-  event: Event;
+  event: EventData;
 }
 
 const EventGate: React.FC<Props> = ({ event }) => {
   return (
-
-    <div className="border rounded-xl overflow-hidden shadow-sm">
-
-      {event.image && (
-        <img
-          src={event.image}
-          alt={event.title}
-          className="w-full h-48 object-cover"
-        />
-      )}
-
-      <div className="p-4">
-
-        <h3 className="text-lg font-semibold">
-          {event.title}
-        </h3>
-
-        <p className="text-gray-500">
-          {event.location}
-        </p>
-
-        <p className="text-blue-600 font-semibold mt-2">
-          IDR {event.price.toLocaleString()}
-        </p>
-
+    <Link to={`/event/${event.id}`} className="block border p-4 rounded-xl shadow-sm hover:shadow-md transition-all">
+      <img src={event.image} alt={event.title} className="w-full h-40 object-cover rounded-md" />
+      <div className="mt-4">
+        <p className="text-[10px] font-bold text-indigo-600 uppercase mb-1">{event.category}</p>
+        <h3 className="text-lg font-bold text-gray-900 leading-tight">{event.title}</h3>
+        <p className="text-sm text-gray-500 mt-1">{event.location}</p>
+        <p className="mt-2 font-bold text-gray-900">{event.price}</p>
       </div>
-
-    </div>
-
+    </Link>
   );
 };
 

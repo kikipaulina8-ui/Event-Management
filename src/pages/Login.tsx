@@ -1,35 +1,93 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 
-const Login: React.FC = () => {
+const Login = () => {
   const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // MEMBUAT KUNCI AKSES: Disimpan di browser
-    localStorage.setItem("isLoggedIn", "true");
-    alert("Login Berhasil! Anda sekarang punya akses ke Dashboard.");
-    navigate('/dashboard');
+    setError('');
+    setLoading(true);
+
+    setTimeout(() => {
+      if (email && password.length >= 6) {
+        localStorage.setItem('isLoggedIn', 'true');
+        navigate('/dashboard');
+      } else {
+        setError('Invalid email or password.');
+        setLoading(false);
+      }
+    }, 800);
   };
 
   return (
-    <div style={containerStyle}>
-      <h2 style={{ textAlign: 'center' }}>Login</h2>
-      <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '15px', marginTop: '20px' }}>
-        <input type="email" placeholder="Email" required style={inputStyle} />
-        <input type="password" placeholder="Password" required style={inputStyle} />
-        <button type="submit" style={{ ...btnStyle, backgroundColor: '#28a745' }}>Login</button>
-      </form>
-      <p style={{ marginTop: '15px', fontSize: '14px', textAlign: 'center' }}>
-        Belum punya akun? <span onClick={() => navigate('/register')} style={{ color: 'blue', cursor: 'pointer' }}>Daftar</span>
-      </p>
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
+      <div className="w-full max-w-md">
+        <div className="text-center mb-8">
+          <Link to="/" className="text-2xl font-black text-indigo-600">EVENTGATE</Link>
+          <h1 className="text-3xl font-extrabold text-gray-900 mt-6 mb-1">Welcome back</h1>
+          <p className="text-gray-400 text-sm">Sign in to manage your events</p>
+        </div>
+
+        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-8">
+          {error && (
+            <div className="bg-red-50 text-red-600 text-sm font-medium px-4 py-3 rounded-xl mb-5">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleLogin} className="space-y-5">
+            <div>
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">
+                Email
+              </label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-medium"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">
+                Password
+              </label>
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-medium"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white py-3.5 rounded-xl font-bold text-sm transition-all mt-2"
+            >
+              {loading ? 'Signing in...' : 'Sign In'}
+            </button>
+          </form>
+
+          <p className="text-center text-sm text-gray-400 mt-6">
+            Don&apos;t have an account?{' '}
+            <Link to="/register" className="text-indigo-600 font-bold hover:underline">
+              Sign Up
+            </Link>
+          </p>
+        </div>
+      </div>
     </div>
   );
 };
-
-// Gunakan style yang sama dengan Register
-const containerStyle = { maxWidth: '400px', margin: '100px auto', padding: '30px', border: '1px solid #eee', borderRadius: '16px' };
-const inputStyle = { padding: '12px', borderRadius: '8px', border: '1px solid #ddd' };
-const btnStyle = { padding: '14px', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' };
 
 export default Login;

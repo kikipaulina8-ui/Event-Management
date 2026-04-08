@@ -1,12 +1,15 @@
 export interface EventData {
   id: number;
-  title: string;
-  date: { month: string; day: string };
-  category: string;
-  price: string;
-  image: string;
+  name: string;
+  description: string;
+  date: string | Date;
   location: string;
-  description?: string;
+  image: string | null;
+  eventType: 'CONFERENCE' | 'WORKSHOP' | 'MEETUP' | 'CONCERT' | 'FESTIVAL' | 'OTHER';
+  eventPaid: boolean;
+  eventPrice: number | string;
+  capacity?: number;
+  rating?: number;
 }
 
 export interface Transaction {

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -8,20 +9,24 @@ const Login = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
+  const { signIn } = useAuth();
+  
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (loading) return;
+
     setError('');
     setLoading(true);
 
-    setTimeout(() => {
-      if (email && password.length >= 6) {
-        localStorage.setItem('isLoggedIn', 'true');
-        navigate('/dashboard');
-      } else {
-        setError('Invalid email or password.');
-        setLoading(false);
-      }
-    }, 800);
+    try {
+      await signIn(email, password);
+      navigate('/dashboard');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Login failed. Please check your credentials.';
+      setError(message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

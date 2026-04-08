@@ -1,68 +1,85 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, AlertCircle } from 'lucide-react';
-import type { EventData } from '../types';
+import api from '../api/axiosClient';
 
-interface CreateEventProps {
-  onAddEvent: (event: EventData) => void;
-}
-
-interface FormState {
-  title: string;
-  category: string;
-  location: string;
-  date: string;
-  price: string;
-  description: string;
-}
-
-const INITIAL_FORM: FormState = {
-  title: '',
-  category: '',
+const INITIAL_FORM = {
+  name: '',
+  event_type: 'CONFERENCE',
   location: '',
   date: '',
-  price: '',
+  price: '0',
+  capacity: '100',
   description: '',
+  event_paid: 'false',
 };
 
-const CreateEvent = ({ onAddEvent }: CreateEventProps) => {
+const CreateEvent = () => {
   const navigate = useNavigate();
   const [showConfirm, setShowConfirm] = useState(false);
-  const [formData, setFormData] = useState<FormState>(INITIAL_FORM);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [formData, setFormData] = useState(INITIAL_FORM);
+  const [posterFile, setPosterFile] = useState<File | null>(null);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
   ) => {
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+      event_paid:
+        name === 'price' ? (parseInt(value, 10) > 0 ? 'true' : 'false') : prev.event_paid,
+    }));
   };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!posterFile) {
+      setError('Please upload an event poster image.');
+      return;
+    }
+    setError('');
     setShowConfirm(true);
   };
 
-  const handleConfirmSave = () => {
-    const dateObj = new Date(formData.date);
-    const month = dateObj.toLocaleString('en-US', { month: 'short' }).toUpperCase();
-    const day = dateObj.getDate().toString().padStart(2, '0');
+  const handleConfirmSave = async () => {
+    setLoading(true);
+    setError('');
+    
+    try {
+      if (!posterFile) {
+        setError('Poster image is required.');
+        setShowConfirm(false);
+        return;
+      }
+      const data = new FormData();
+      data.append('name', formData.name);
+      data.append('description', formData.description);
+      data.append('date', new Date(formData.date).toISOString());
+      data.append('location', formData.location);
+      data.append('event_type', formData.event_type);
+      data.append('price', formData.price);
+      data.append('event_paid', formData.event_paid);
+      data.append('capacity', formData.capacity);
+      data.append('image', posterFile);
 
-    const newEvent: EventData = {
-      id: Date.now(),
-      title: formData.title,
-      date: { month, day },
-      category: formData.category.toUpperCase(),
-      price:
-        formData.price === '0'
-          ? 'Free'
-          : `Rp ${parseInt(formData.price, 10).toLocaleString('id-ID')}`,
-      image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&q=80',
-      location: formData.location,
-      description: formData.description,
-    };
-
-    onAddEvent(newEvent);
-    setShowConfirm(false);
-    navigate('/dashboard');
+      await api.post('/event/create', data, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      
+      setShowConfirm(false);
+      navigate('/dashboard');
+    } catch (err: unknown) {
+      const e = err as { response?: { data?: { meta?: { message?: string }; message?: string } } };
+      const msg =
+        e.response?.data?.meta?.message || e.response?.data?.message || 'Failed to create event';
+      setError(typeof msg === 'string' ? msg : 'Failed to create event');
+      setShowConfirm(false);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -82,6 +99,12 @@ const CreateEvent = ({ onAddEvent }: CreateEventProps) => {
       </div>
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
+        {error && (
+          <div className="bg-red-50 text-red-600 p-4 rounded-2xl mb-6 flex items-center gap-3">
+            <AlertCircle className="w-5 h-5" />
+            <p className="font-bold text-sm">{error}</p>
+          </div>
+        )}
         <form onSubmit={handleSubmit} className="space-y-8">
           <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
             <h2 className="text-lg font-black text-gray-900 mb-6 border-b border-gray-100 pb-4">
@@ -90,13 +113,25 @@ const CreateEvent = ({ onAddEvent }: CreateEventProps) => {
             <div className="space-y-6">
               <div className="space-y-2">
                 <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+                  Event poster
+                </label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  required
+                  onChange={(e) => setPosterFile(e.target.files?.[0] ?? null)}
+                  className="w-full text-sm font-medium text-gray-700 file:mr-4 file:rounded-xl file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:font-bold file:text-indigo-700"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">
                   Event Name
                 </label>
                 <input
                   type="text"
-                  name="title"
+                  name="name"
                   required
-                  value={formData.title}
+                  value={formData.name}
                   onChange={handleChange}
                   placeholder="e.g., Tech Innovators 2024"
                   className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium text-sm"
@@ -109,18 +144,18 @@ const CreateEvent = ({ onAddEvent }: CreateEventProps) => {
                     Category
                   </label>
                   <select
-                    name="category"
+                    name="event_type"
                     required
-                    value={formData.category}
+                    value={formData.event_type}
                     onChange={handleChange}
                     className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium text-sm"
                   >
                     <option value="">Select Category</option>
-                    <option value="music">Music &amp; Concert</option>
-                    <option value="conference">Conference</option>
-                    <option value="workshop">Workshop</option>
-                    <option value="comedy">Comedy</option>
-                    <option value="food">Food &amp; Culinary</option>
+                    <option value="CONCERT">Music &amp; Concert</option>
+                    <option value="CONFERENCE">Conference</option>
+                    <option value="WORKSHOP">Workshop</option>
+                    <option value="MEETUP">Meetup</option>
+                    <option value="FESTIVAL">Festival</option>
                   </select>
                 </div>
                 <div className="space-y-2">
@@ -177,6 +212,20 @@ const CreateEvent = ({ onAddEvent }: CreateEventProps) => {
                   className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium text-sm"
                 />
               </div>
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+                  Capacity (seats)
+                </label>
+                <input
+                  type="number"
+                  name="capacity"
+                  required
+                  min="1"
+                  value={formData.capacity}
+                  onChange={handleChange}
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium text-sm"
+                />
+              </div>
             </div>
           </div>
 
@@ -210,9 +259,10 @@ const CreateEvent = ({ onAddEvent }: CreateEventProps) => {
             </button>
             <button
               type="submit"
-              className="px-8 py-4 bg-indigo-600 text-white rounded-2xl font-black uppercase tracking-widest text-sm hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200"
+              disabled={loading}
+              className="px-8 py-4 bg-indigo-600 text-white rounded-2xl font-black uppercase tracking-widest text-sm hover:bg-indigo-700 disabled:bg-indigo-400 transition-all shadow-lg shadow-indigo-200"
             >
-              Publish Event
+              {loading ? 'Publishing...' : 'Publish Event'}
             </button>
           </div>
         </form>

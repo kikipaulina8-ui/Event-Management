@@ -7,9 +7,11 @@ interface EventDetailProps {
 
 const categoryColors: Record<string, string> = {
   CONFERENCE: 'bg-blue-100 text-blue-700',
-  COMEDY: 'bg-yellow-100 text-yellow-700',
-  WORKSHOP: 'bg-purple-100 text-purple-700',
-  FOOD: 'bg-orange-100 text-orange-700',
+  CONCERT: 'bg-rose-100 text-rose-700',
+  WORKSHOP: 'bg-amber-100 text-amber-700',
+  FESTIVAL: 'bg-indigo-100 text-indigo-700',
+  MEETUP: 'bg-emerald-100 text-emerald-700',
+  OTHER: 'bg-slate-100 text-slate-700',
 };
 
 const EventDetail = ({ events }: EventDetailProps) => {
@@ -30,6 +32,12 @@ const EventDetail = ({ events }: EventDetailProps) => {
     navigate(`/checkout/${id}`);
   };
 
+  const d = new Date(selectedEvent.date);
+  const eventDate = {
+    month: d.toLocaleString('en-US', { month: 'short' }).toUpperCase(),
+    day: d.getDate().toString().padStart(2, '0'),
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 py-12 px-4">
       <div className="max-w-5xl mx-auto">
@@ -42,8 +50,8 @@ const EventDetail = ({ events }: EventDetailProps) => {
 
         <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
           <img
-            src={selectedEvent.image}
-            alt={selectedEvent.title}
+            src={selectedEvent.image || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800'}
+            alt={selectedEvent.name}
             className="w-full h-72 object-cover"
           />
 
@@ -51,13 +59,13 @@ const EventDetail = ({ events }: EventDetailProps) => {
             <div className="flex flex-wrap gap-3 mb-4">
               <span
                 className={`text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full ${
-                  categoryColors[selectedEvent.category] ?? 'bg-gray-100 text-gray-600'
+                  categoryColors[selectedEvent.eventType] ?? 'bg-gray-100 text-gray-600'
                 }`}
               >
-                {selectedEvent.category}
+                {selectedEvent.eventType}
               </span>
               <span className="text-xs font-bold text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
-                {selectedEvent.date.month} {selectedEvent.date.day}
+                {eventDate.month} {eventDate.day}
               </span>
               <span className="text-xs font-bold text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
                 📍 {selectedEvent.location}
@@ -65,7 +73,7 @@ const EventDetail = ({ events }: EventDetailProps) => {
             </div>
 
             <h1 className="text-4xl font-extrabold text-gray-900 mb-4 leading-tight">
-              {selectedEvent.title}
+              {selectedEvent.name}
             </h1>
 
             <p className="text-gray-500 text-base leading-relaxed mb-8">
@@ -76,7 +84,7 @@ const EventDetail = ({ events }: EventDetailProps) => {
               <div>
                 <p className="text-sm text-gray-400 font-medium mb-1">Price per ticket</p>
                 <p className="text-3xl font-black text-indigo-600">
-                  {selectedEvent.price === 'Free' ? 'Free' : selectedEvent.price}
+                  {selectedEvent.eventPaid ? `Rp ${Number(selectedEvent.eventPrice).toLocaleString('id-ID')}` : 'Free'}
                 </p>
               </div>
               <button

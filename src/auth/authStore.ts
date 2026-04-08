@@ -1,11 +1,14 @@
 export type AuthUser = {
   email: string;
   name?: string;
-  role?: "organizer" | "staff" | "user";
+  role?: "organizer" | "staff" | "user" | "customer" | "admin";
+  token?: string;
 };
 
 type AuthSession = {
   user: AuthUser;
+  accessToken?: string;
+  refreshToken?: string;
   createdAt: number;
 };
 
